@@ -134,7 +134,10 @@ DATABASES = {
     'teachers': teacher_database,
 }
 
-DATABASE_ROUTERS = ['teacher_information_system.db_router.TeacherDatabaseRouter']
+DATABASE_ROUTERS = (
+    [] if database_url and not teacher_database_url
+    else ['teacher_information_system.db_router.TeacherDatabaseRouter']
+)
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
