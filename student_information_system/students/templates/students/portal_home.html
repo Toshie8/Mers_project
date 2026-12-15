@@ -1,0 +1,50 @@
+{% extends 'students/base.html' %}
+
+{% block body_class %}portal-home-page{% endblock %}
+{% block brand_name %}INFORMATION SYSTEMS{% endblock %}
+{% block header_note %}Portal{% endblock %}
+{% block exit_link %}{% endblock %}
+
+{% block content %}
+<div class="container mt-4 portal-home">
+    <section class="portal-intro">
+        <div>
+            <h1>Information Systems Portal</h1>
+            <p class="page-description">Choose which records you want to manage.</p>
+        </div>
+    </section>
+
+    <section class="portal-options" aria-label="Choose a management system">
+        <article class="portal-option">
+            <div class="portal-option-mark" aria-hidden="true">S</div>
+            <p class="eyebrow">STUDENT DIRECTORY</p>
+            <h2>Students</h2>
+            <p>View, search, add, edit, and delete student records.</p>
+            <a class="btn btn-primary portal-button" href="{% url 'student_list' %}">Open Student System <span aria-hidden="true">→</span></a>
+        </article>
+        <article class="portal-option">
+            <div class="portal-option-mark" aria-hidden="true">T</div>
+            <p class="eyebrow">TEACHER DIRECTORY</p>
+            <h2>Teachers</h2>
+            <p>View, search, add, edit, and delete teacher records.</p>
+            <a class="btn btn-primary portal-button" href="{% url 'teacher_list' %}">Open Teacher System <span aria-hidden="true">→</span></a>
+        </article>
+    </section>
+</div>
+<style>
+    .portal-home-page .brand-mark { display: none; }
+    .portal-home { padding-top: clamp(2rem, 7vh, 5rem); }
+    .portal-intro { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 2rem; }
+    .portal-intro h1 { margin: 0; font-size: clamp(2.2rem, 5vw, 3.6rem); font-weight: 750; letter-spacing: -.06em; }
+    .portal-intro .page-description { margin-top: .65rem; font-size: 1.05rem; }
+    .portal-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.2rem; }
+    .portal-option { display: flex; min-height: 270px; flex-direction: column; align-items: flex-start; padding: clamp(1.3rem, 3vw, 2rem); border: 1px solid #F8D4E4; border-radius: 1.25rem; background: linear-gradient(145deg, var(--paper), #FFF8FB); box-shadow: 0 16px 38px rgb(190 71 121 / 10%); }
+    .portal-option-mark { display: grid; width: 2.7rem; height: 2.7rem; margin-bottom: 1.4rem; place-items: center; border-radius: 50%; background: linear-gradient(135deg, var(--pink), var(--pink-dark)); color: var(--paper); font-weight: 700; box-shadow: 0 8px 18px rgb(217 95 145 / 24%); }
+    .portal-option .eyebrow { margin-bottom: .35rem; }
+    .portal-option h2 { margin: 0; font-size: 1.7rem; }
+    .portal-option > p:not(.eyebrow) { margin: .4rem 0 1.4rem; color: var(--muted); }
+    .portal-button { display: inline-flex; align-items: center; gap: .7rem; margin-top: auto; padding: .75rem 1rem; }
+    @media (max-width: 650px) { .portal-options { grid-template-columns: 1fr; } .portal-option { min-height: 230px; } }
+    @media (max-width: 575.98px) { .portal-intro { flex-direction: column; } }
+</style>
+{% endblock %}

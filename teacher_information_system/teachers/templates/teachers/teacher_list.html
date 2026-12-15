@@ -1,0 +1,81 @@
+{% extends 'teachers/base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <section class="page-heading">
+        <div>
+            <p class="eyebrow">TEACHER DIRECTORY</p>
+            <h1>Teacher Records</h1>
+            <p class="page-description">A clear overview of your teacher information.</p>
+        </div>
+        <a href="{% url 'teacher_create' %}" class="btn btn-primary add-teacher-button"><span aria-hidden="true">+</span> Add Teacher</a>
+    </section>
+
+    <section class="summary-grid" aria-label="Teacher summary">
+        <article class="summary-card"><div class="summary-card-top"><span>Total Teachers</span><span class="summary-icon" aria-hidden="true">T</span></div><strong>{{ total_teachers }}</strong><p>Teacher records represented</p></article>
+        <article class="summary-card"><div class="summary-card-top"><span>Departments</span><span class="summary-icon" aria-hidden="true">D</span></div><strong>{{ total_departments }}</strong><p>Departments represented</p></article>
+        <article class="summary-card"><div class="summary-card-top"><span>Search Results</span><span class="summary-icon" aria-hidden="true">#</span></div><strong>{{ result_count }}</strong><p>Records matching your filters</p></article>
+    </section>
+
+    <form method="get" action="{% url 'teacher_list' %}" class="filter-panel">
+        <div class="filter-search">
+            <label class="visually-hidden" for="teacher-search">Search teachers</label>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"></circle><path d="m16 16 4.5 4.5"></path></svg>
+            <input id="teacher-search" type="search" name="q" class="form-control" placeholder="Search name, email, or teacher ID" value="{{ search_query }}">
+        </div>
+        <div class="filter-select">
+            <label class="visually-hidden" for="department-filter">Filter by department</label>
+            <select id="department-filter" name="department" class="form-select">
+                <option value="">All departments</option>
+                {% for department in departments %}<option value="{{ department }}" {% if department_filter == department %}selected{% endif %}>{{ department }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="filter-actions">
+            <button type="submit" class="btn btn-primary">Filter</button>
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Clear</a>
+        </div>
+    </form>
+
+    <section class="records-panel">
+        <div class="records-heading">
+            <div><h2>TEACHER LIST</h2><p>{{ result_count }} teacher{{ result_count|pluralize }} found</p></div>
+            {% if teachers.paginator.num_pages > 1 %}<span class="page-status">Page {{ teachers.number }} of {{ teachers.paginator.num_pages }}</span>{% endif %}
+        </div>
+        <div class="table-responsive">
+            <table class="table align-middle">
+                <thead><tr><th>Teacher ID</th><th>First Name</th><th>Last Name</th><th>Email</th><th>Department</th><th>Contact Number</th><th>Actions</th></tr></thead>
+                <tbody>
+                    {% for teacher in teachers %}
+                    <tr>
+                        <td class="teacher-id-cell">{{ teacher.teacher_id }}</td><td>{{ teacher.first_name }}</td><td>{{ teacher.last_name }}</td><td>{{ teacher.email }}</td><td>{{ teacher.department }}</td><td>{{ teacher.contact_number|default:'—' }}</td>
+                        <td class="action-cell"><a href="{% url 'teacher_update' teacher.pk %}" class="btn btn-warning btn-sm">Edit</a> <a href="{% url 'teacher_delete' teacher.pk %}" class="btn btn-danger btn-sm">Delete</a></td>
+                    </tr>
+                    {% empty %}<tr><td colspan="7" class="empty-state">No teachers found.</td></tr>{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    {% if teachers.paginator.num_pages > 1 %}
+    <nav aria-label="Teacher list pages">
+        <ul class="pagination justify-content-center">
+            <li class="page-item {% if not teachers.has_previous %}disabled{% endif %}">
+                {% if teachers.has_previous %}<a class="page-link" href="{% querystring page=1 %}">First</a>{% else %}<span class="page-link">First</span>{% endif %}
+            </li>
+            <li class="page-item {% if not teachers.has_previous %}disabled{% endif %}">
+                {% if teachers.has_previous %}<a class="page-link" href="{% querystring page=teachers.previous_page_number %}">Previous</a>{% else %}<span class="page-link">Previous</span>{% endif %}
+            </li>
+            {% for page_number in teachers.paginator.page_range %}
+            <li class="page-item {% if teachers.number == page_number %}active{% endif %}"><a class="page-link" href="{% querystring page=page_number %}">{{ page_number }}</a></li>
+            {% endfor %}
+            <li class="page-item {% if not teachers.has_next %}disabled{% endif %}">
+                {% if teachers.has_next %}<a class="page-link" href="{% querystring page=teachers.next_page_number %}">Next</a>{% else %}<span class="page-link">Next</span>{% endif %}
+            </li>
+            <li class="page-item {% if not teachers.has_next %}disabled{% endif %}">
+                {% if teachers.has_next %}<a class="page-link" href="{% querystring page=teachers.paginator.num_pages %}">Last</a>{% else %}<span class="page-link">Last</span>{% endif %}
+            </li>
+        </ul>
+    </nav>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends 'teachers/base.html' %}
+
+{% block body_class %}teacher-form-page{% endblock %}
+
+{% block content %}
+<div class="container mt-4 teacher-form-page-content">
+    <section class="page-heading form-page-heading">
+        <div>
+            <p class="eyebrow">TEACHER DIRECTORY</p>
+            <h1>Delete Teacher</h1>
+            <p class="page-description">Confirm that you want to remove this teacher record.</p>
+        </div>
+        <div class="page-heading-actions">
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Back to List</a>
+            <button type="submit" form="delete-teacher-form" class="btn btn-primary">Confirm Delete</button>
+        </div>
+    </section>
+
+    <form id="delete-teacher-form" class="teacher-form" method="POST">
+        {% csrf_token %}
+        <div class="delete-summary">
+            <p>You are about to delete this teacher:</p>
+            <strong>{{ teacher.teacher_id }} · {{ teacher.first_name }} {{ teacher.last_name }}</strong>
+            <p class="mb-0 mt-2">{{ teacher.email }} · {{ teacher.department }}</p>
+        </div>
+        <div class="teacher-form-actions">
+            <button type="submit" class="btn btn-primary">Confirm Delete</button>
+            <a href="{% url 'teacher_list' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
