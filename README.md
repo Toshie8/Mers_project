@@ -5,7 +5,7 @@ A single Django project for managing student and teacher records. It contains on
 ## Run on Windows
 
 1. Install Python 3.14 and make sure the `py` launcher (or `python`) is available in Command Prompt.
-2. Open `teacher_information_system` and double-click `run.bat`.
+2. Double-click `run.bat` in the project root.
 3. Open <http://127.0.0.1:8000/> in your browser.
 
 The first run creates a local virtual environment, installs the packages in `requirements.txt`, applies database migrations to PostgreSQL, and starts the development server. The portal uses two PostgreSQL databases: `student_information_db` for students and Django's built-in tables, and `teacher_information_db` for teacher records.
@@ -20,11 +20,11 @@ Connect to the local PostgreSQL server in pgAdmin. From the project root, run th
 powershell -ExecutionPolicy Bypass -File .\setup_postgres.ps1
 ```
 
-The manual commands, from the `teacher_information_system` folder, are:
+The manual commands, from the project root, are:
 
 ```powershell
 py -3 -m venv .venv
-.venv\Scripts\python.exe -m pip install -r ..\requirements.txt
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 $env:DB_USER = "postgres"
 $env:DB_PASSWORD = Read-Host "PostgreSQL password"
 .venv\Scripts\python.exe manage.py migrate
@@ -36,6 +36,6 @@ Connection settings can also be overridden with `DB_NAME`, `DB_USER`, `DB_PASSWO
 
 In pgAdmin, refresh the server and expand **Databases** to see both databases and their Django tables. The existing SQLite file is not copied to PostgreSQL automatically.
 
-Both Django apps are inside `teacher_information_system`.
+The Django project and both apps are at the repository root so Vercel can detect `manage.py` and `requirements.txt`.
 
 

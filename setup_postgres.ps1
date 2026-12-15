@@ -44,7 +44,7 @@ try {
     }
 
     Set-Content -LiteralPath $statusFile -Value 'Databases are ready; Django startup is beginning.'
-    Set-Location (Join-Path $PSScriptRoot 'teacher_information_system')
+    Set-Location $PSScriptRoot
     Write-Host 'Installing project dependencies, applying migrations, and starting Django...'
     & .\run.bat
     $runExitCode = $LASTEXITCODE

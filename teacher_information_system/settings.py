@@ -23,9 +23,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-$=3feo2-chlb22&((+=lm0%dnz2tgs_#q$(f%uu+=1$)1*%ngp'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() == 'true'
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = [host for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '.vercel.app,localhost,127.0.0.1').split(',') if host]
 
 
 # Application definition
@@ -96,7 +96,7 @@ DATABASES = {
     },
 }
 
-DATABASE_ROUTERS = ['student_information_system.db_router.TeacherDatabaseRouter']
+DATABASE_ROUTERS = ['teacher_information_system.db_router.TeacherDatabaseRouter']
 
 # Password validation
 # https://docs.djangoproject.com/en/6.1/ref/settings/#auth-password-validators
