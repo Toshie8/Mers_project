@@ -32,10 +32,14 @@ $env:DB_PASSWORD = Read-Host "PostgreSQL password"
 .venv\Scripts\python.exe manage.py runserver
 ```
 
-Connection settings can also be overridden with `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, or the corresponding `TEACHER_DB_*` variables for the teacher database.
+Connection settings can also be overridden with `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`, or the corresponding `TEACHER_DB_*` variables for the teacher database. For a hosted PostgreSQL service, set `DATABASE_URL` to its PostgreSQL connection URL. Set `TEACHER_DATABASE_URL` only when teacher records use a separate database; otherwise both apps use `DATABASE_URL`.
 
 In pgAdmin, refresh the server and expand **Databases** to see both databases and their Django tables. The existing SQLite file is not copied to PostgreSQL automatically.
 
 The Django project and both apps are at the repository root so Vercel can detect `manage.py` and `requirements.txt`.
+
+## Vercel deployment
+
+The Vercel project uses the Django framework preset and has `DJANGO_SECRET_KEY` configured in Production. Add the hosted PostgreSQL connection URL as the `DATABASE_URL` Production environment variable in Vercel, then redeploy. Without it, student and teacher list pages cannot connect to a database.
 
 

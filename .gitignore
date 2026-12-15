@@ -6,3 +6,5 @@ __pycache__/
 .env
 setup_postgres_status.txt
 staticfiles/
+.vercel
+.env*

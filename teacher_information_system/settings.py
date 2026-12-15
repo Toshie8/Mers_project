@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 import os
 from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlparse
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -19,11 +20,14 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
-# SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-$=3feo2-chlb22&((+=lm0%dnz2tgs_#q$(f%uu+=1$)1*%ngp'
-
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = os.environ.get('DJANGO_DEBUG', 'False').lower() == 'true'
+
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY')
+if not SECRET_KEY:
+    if not DEBUG:
+        raise RuntimeError('Set DJANGO_SECRET_KEY in the deployment environment.')
+    SECRET_KEY = 'local-development-only-change-before-deployment'
 
 ALLOWED_HOSTS = [host for host in os.environ.get('DJANGO_ALLOWED_HOSTS', '.vercel.app,localhost,127.0.0.1').split(',') if host]
 
@@ -77,23 +81,57 @@ WSGI_APPLICATION = 'teacher_information_system.wsgi.application'
 # Database
 # https://docs.djangoproject.com/en/6.1/ref/settings/#databases
 
-DATABASES = {
-    'default': {
+def database_config_from_url(database_url):
+    parsed = urlparse(database_url)
+    if parsed.scheme not in {'postgres', 'postgresql'}:
+        raise ValueError('DATABASE_URL must use postgres:// or postgresql://.')
+    query = parse_qs(parsed.query)
+    options = {}
+    if 'sslmode' in query:
+        options['sslmode'] = query['sslmode'][0]
+    return {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': unquote(parsed.path.lstrip('/')),
+        'USER': unquote(parsed.username or ''),
+        'PASSWORD': unquote(parsed.password or ''),
+        'HOST': parsed.hostname or '',
+        'PORT': str(parsed.port or 5432),
+        'OPTIONS': options,
+        'CONN_MAX_AGE': 0,
+    }
+
+
+database_url = os.environ.get('DATABASE_URL')
+teacher_database_url = os.environ.get('TEACHER_DATABASE_URL')
+
+if database_url:
+    default_database = database_config_from_url(database_url)
+else:
+    default_database = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': os.environ.get('DB_NAME', 'student_information_db'),
         'USER': os.environ.get('DB_USER', 'postgres'),
         'PASSWORD': os.environ.get('DB_PASSWORD', ''),
         'HOST': os.environ.get('DB_HOST', 'localhost'),
         'PORT': os.environ.get('DB_PORT', '5432'),
-    },
-    'teachers': {
-        'ENGINE': 'django.db.backends.postgresql',
-        'NAME': os.environ.get('TEACHER_DB_NAME', 'teacher_information_db'),
-        'USER': os.environ.get('TEACHER_DB_USER', os.environ.get('DB_USER', 'postgres')),
-        'PASSWORD': os.environ.get('TEACHER_DB_PASSWORD', os.environ.get('DB_PASSWORD', '')),
-        'HOST': os.environ.get('TEACHER_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
-        'PORT': os.environ.get('TEACHER_DB_PORT', os.environ.get('DB_PORT', '5432')),
-    },
+        'CONN_MAX_AGE': 0,
+    }
+
+teacher_database = database_config_from_url(teacher_database_url) if teacher_database_url else {
+    'ENGINE': 'django.db.backends.postgresql',
+    'NAME': os.environ.get('TEACHER_DB_NAME', 'teacher_information_db'),
+    'USER': os.environ.get('TEACHER_DB_USER', os.environ.get('DB_USER', 'postgres')),
+    'PASSWORD': os.environ.get('TEACHER_DB_PASSWORD', os.environ.get('DB_PASSWORD', '')),
+    'HOST': os.environ.get('TEACHER_DB_HOST', os.environ.get('DB_HOST', 'localhost')),
+    'PORT': os.environ.get('TEACHER_DB_PORT', os.environ.get('DB_PORT', '5432')),
+    'CONN_MAX_AGE': 0,
+}
+if database_url and not teacher_database_url:
+    teacher_database = default_database.copy()
+
+DATABASES = {
+    'default': default_database,
+    'teachers': teacher_database,
 }
 
 DATABASE_ROUTERS = ['teacher_information_system.db_router.TeacherDatabaseRouter']

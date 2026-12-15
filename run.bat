@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if not defined DJANGO_SECRET_KEY set "DJANGO_DEBUG=True"
 if exist "%LocalAppData%\Programs\Python\Python314\python.exe" set "PATH=%LocalAppData%\Programs\Python\Python314;%LocalAppData%\Programs\Python\Python314\Scripts;%PATH%"
 where py >nul 2>nul
 if errorlevel 1 (
