@@ -1,6 +1,6 @@
-﻿# MERS Student & Teacher Information System
+# MERS Student & Teacher Information System
 
-A Django CRUD app for managing student and teacher records. The portal contains a student directory and a teacher directory, with create, list, search, update, and delete flows. The visual theme is minimalist navy and slate with simple, responsive layouts.
+A single Django project for managing student and teacher records. It contains one manage.py and two Django apps, students and teachers, with create, list, search, update, and delete flows. The visual theme is minimalist navy and slate with simple, responsive layouts.
 
 ## Run on Windows
 
@@ -36,6 +36,6 @@ Connection settings can also be overridden with `DB_NAME`, `DB_USER`, `DB_PASSWO
 
 In pgAdmin, refresh the server and expand **Databases** to see both databases and their Django tables. The existing SQLite file is not copied to PostgreSQL automatically.
 
-The student app code is included in `student_information_system` and is loaded by the integrated portal settings in `teacher_information_system`.
+Both Django apps are inside `teacher_information_system`.
 
 
