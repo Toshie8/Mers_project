@@ -17,9 +17,11 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from django.views.generic import TemplateView
+from teacher_information_system.migration_endpoint import run_migrations
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('_internal/migrate/', run_migrations, name='internal_migrate'),
     path('', TemplateView.as_view(template_name='teachers/landing.html'), name='portal_home'),
     path('students/', include('students.urls')),
     path('teachers/', include('teachers.urls')),
